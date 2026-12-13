@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "poker_core",
+    "poker_web",
+]
+resolver = "2"
