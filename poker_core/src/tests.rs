@@ -238,3 +238,73 @@ fn test_deck_draw_empty() {
     assert!(deck.is_empty());
     assert_eq!(deck.draw(), None);
 }
+
+fn assert_game_cards_are_unique(game: &Game) {
+    let cards: Vec<Card> = game
+        .community_cards()
+        .iter()
+        .chain(game.hand().iter())
+        .copied()
+        .collect();
+
+    for i in 0..cards.len() {
+        for j in (i + 1)..cards.len() {
+            assert_ne!(cards[i], cards[j]);
+        }
+    }
+}
+
+#[test]
+fn test_game_deals_six_unique_cards() {
+    let game = Game::new();
+
+    assert_eq!(game.phase(), GamePhase::Exchange);
+    assert_game_cards_are_unique(&game);
+}
+
+#[test]
+fn test_game_can_exchange_one_to_three_cards() {
+    for count in 1..=3 {
+        let mut game = Game::new();
+        let indices: Vec<usize> = (0..count).collect();
+
+        assert_eq!(game.exchange(&indices), Ok(()));
+        assert_eq!(game.phase(), GamePhase::Selection);
+        assert_game_cards_are_unique(&game);
+    }
+}
+
+#[test]
+fn test_game_can_skip_exchange() {
+    let mut game = Game::new();
+    let remaining_before = game.deck.len();
+
+    assert_eq!(game.skip_exchange(), Ok(()));
+    assert_eq!(game.phase(), GamePhase::Selection);
+    assert_eq!(game.deck.len(), remaining_before);
+}
+
+#[test]
+fn test_game_cannot_exchange_twice() {
+    let mut game = Game::new();
+
+    assert_eq!(game.exchange(&[0]), Ok(()));
+    assert_eq!(game.exchange(&[1]), Err(GameError::NotInExchangePhase));
+}
+
+#[test]
+fn test_game_rejects_invalid_exchange_selection() {
+    let mut game = Game::new();
+
+    assert_eq!(game.exchange(&[]), Err(GameError::NoCardsSelected));
+    assert_eq!(game.exchange(&[3]), Err(GameError::InvalidHandIndex(3)));
+    assert_eq!(
+        game.exchange(&[0, 0]),
+        Err(GameError::DuplicateHandIndex(0))
+    );
+    assert_eq!(
+        game.exchange(&[0, 1, 2, 3]),
+        Err(GameError::TooManyCardsSelected)
+    );
+    assert_eq!(game.phase(), GamePhase::Exchange);
+}

@@ -147,5 +147,102 @@ impl Deck {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GamePhase {
+    Exchange,
+    Selection,
+    Result,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GameError {
+    NotInExchangePhase,
+    NoCardsSelected,
+    TooManyCardsSelected,
+    InvalidHandIndex(usize),
+    DuplicateHandIndex(usize),
+}
+
+#[derive(Debug)]
+pub struct Game {
+    deck: Deck,
+    community_cards: [Card; 3],
+    hand: [Card; 3],
+    phase: GamePhase,
+}
+
+impl Game {
+    pub fn new() -> Self {
+        let mut deck = Deck::new();
+        deck.shuffle();
+        let community_cards = draw_three(&mut deck);
+        let hand = draw_three(&mut deck);
+
+        Self {
+            deck,
+            community_cards,
+            hand,
+            phase: GamePhase::Exchange,
+        }
+    }
+
+    pub fn community_cards(&self) -> &[Card; 3] {
+        &self.community_cards
+    }
+
+    pub fn hand(&self) -> &[Card; 3] {
+        &self.hand
+    }
+
+    pub fn phase(&self) -> GamePhase {
+        self.phase
+    }
+
+    pub fn exchange(&mut self, hand_indices: &[usize]) -> Result<(), GameError> {
+        if self.phase != GamePhase::Exchange {
+            return Err(GameError::NotInExchangePhase);
+        }
+        if hand_indices.is_empty() {
+            return Err(GameError::NoCardsSelected);
+        }
+        if hand_indices.len() > self.hand.len() {
+            return Err(GameError::TooManyCardsSelected);
+        }
+
+        for (position, &index) in hand_indices.iter().enumerate() {
+            if index >= self.hand.len() {
+                return Err(GameError::InvalidHandIndex(index));
+            }
+            if hand_indices[..position].contains(&index) {
+                return Err(GameError::DuplicateHandIndex(index));
+            }
+        }
+
+        for &index in hand_indices {
+            self.hand[index] = self
+                .deck
+                .draw()
+                .expect("the deck has enough cards for a single exchange");
+        }
+        self.phase = GamePhase::Selection;
+        Ok(())
+    }
+
+    pub fn skip_exchange(&mut self) -> Result<(), GameError> {
+        if self.phase != GamePhase::Exchange {
+            return Err(GameError::NotInExchangePhase);
+        }
+        self.phase = GamePhase::Selection;
+        Ok(())
+    }
+}
+
+fn draw_three(deck: &mut Deck) -> [Card; 3] {
+    std::array::from_fn(|_| {
+        deck.draw()
+            .expect("a new deck has enough cards to deal six cards")
+    })
+}
+
 #[cfg(test)]
 mod tests;
