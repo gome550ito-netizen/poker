@@ -33,6 +33,16 @@
       padding: 0 0.5rem;
     }
 
+    .card {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .card.selected {
+      outline: 2px solid white;
+      transform: translateY(-0.5rem);
+    }
+
     .card.suit-spade {
       color: blue;
     }
@@ -48,6 +58,20 @@
     .card.suit-diamond {
       color: yellow;
     }
+
+    .action-button {
+      background: black;
+      border: 1px solid white;
+      color: white;
+      cursor: pointer;
+      margin-right: 0.5rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .action-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
   </style>
 </head>
 <body>
@@ -56,6 +80,11 @@
   <div id="community-cards" class="cards"></div>
   <h2>手札</h2>
   <div id="hand-cards" class="cards"></div>
+  <p id="game-status"></p>
+  <div>
+    <button id="exchange-button" class="action-button" type="button" disabled>選択した手札を交換</button>
+    <button id="skip-exchange-button" class="action-button" type="button">交換せず進む</button>
+  </div>
 
   <script type="module">
     import init from "./pkg/poker_web.js";
