@@ -161,6 +161,8 @@ pub enum GameError {
     TooManyCardsSelected,
     InvalidHandIndex(usize),
     DuplicateHandIndex(usize),
+    NotInSelectionPhase,
+    InvalidDiscardIndex(usize),
 }
 
 #[derive(Debug)]
@@ -169,6 +171,8 @@ pub struct Game {
     community_cards: [Card; 3],
     hand: [Card; 3],
     phase: GamePhase,
+    selected_cards: Option<[Card; 5]>,
+    result: Option<PokerHand>,
 }
 
 impl Game {
@@ -183,6 +187,8 @@ impl Game {
             community_cards,
             hand,
             phase: GamePhase::Exchange,
+            selected_cards: None,
+            result: None,
         }
     }
 
@@ -196,6 +202,14 @@ impl Game {
 
     pub fn phase(&self) -> GamePhase {
         self.phase
+    }
+
+    pub fn selected_cards(&self) -> Option<&[Card; 5]> {
+        self.selected_cards.as_ref()
+    }
+
+    pub fn result(&self) -> Option<PokerHand> {
+        self.result
     }
 
     pub fn exchange(&mut self, hand_indices: &[usize]) -> Result<(), GameError> {
@@ -234,6 +248,38 @@ impl Game {
         }
         self.phase = GamePhase::Selection;
         Ok(())
+    }
+
+    pub fn evaluate_selection(&mut self, excluded_index: usize) -> Result<PokerHand, GameError> {
+        if self.phase != GamePhase::Selection {
+            return Err(GameError::NotInSelectionPhase);
+        }
+        if excluded_index >= 6 {
+            return Err(GameError::InvalidDiscardIndex(excluded_index));
+        }
+
+        let all_cards = [
+            self.community_cards[0],
+            self.community_cards[1],
+            self.community_cards[2],
+            self.hand[0],
+            self.hand[1],
+            self.hand[2],
+        ];
+        let mut selected_cards = [all_cards[0]; 5];
+        let mut selected_index = 0;
+        for (index, card) in all_cards.into_iter().enumerate() {
+            if index != excluded_index {
+                selected_cards[selected_index] = card;
+                selected_index += 1;
+            }
+        }
+
+        let result = evaluate_hand(&selected_cards);
+        self.selected_cards = Some(selected_cards);
+        self.result = Some(result);
+        self.phase = GamePhase::Result;
+        Ok(result)
     }
 }
 

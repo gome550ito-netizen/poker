@@ -308,3 +308,48 @@ fn test_game_rejects_invalid_exchange_selection() {
     );
     assert_eq!(game.phase(), GamePhase::Exchange);
 }
+
+#[test]
+fn test_game_evaluates_five_cards_after_discarding_one() {
+    for excluded_index in 0..6 {
+        let mut game = Game::new();
+        game.skip_exchange().unwrap();
+
+        let all_cards: Vec<Card> = game
+            .community_cards()
+            .iter()
+            .chain(game.hand().iter())
+            .copied()
+            .collect();
+        let expected_cards: Vec<Card> = all_cards
+            .iter()
+            .enumerate()
+            .filter_map(|(index, &card)| (index != excluded_index).then_some(card))
+            .collect();
+
+        let result = game.evaluate_selection(excluded_index).unwrap();
+
+        assert_eq!(game.phase(), GamePhase::Result);
+        assert_eq!(game.result(), Some(result));
+        assert_eq!(
+            game.selected_cards().unwrap().as_slice(),
+            expected_cards.as_slice()
+        );
+    }
+}
+
+#[test]
+fn test_game_rejects_invalid_discard_selection() {
+    let mut game = Game::new();
+
+    assert_eq!(
+        game.evaluate_selection(0),
+        Err(GameError::NotInSelectionPhase)
+    );
+    game.skip_exchange().unwrap();
+    assert_eq!(
+        game.evaluate_selection(6),
+        Err(GameError::InvalidDiscardIndex(6))
+    );
+    assert_eq!(game.phase(), GamePhase::Selection);
+}
