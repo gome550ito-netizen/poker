@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust + WASM ポーカー</title>
+  <style>
+    body {
+      background: black;
+      color: white;
+      font-family: system-ui, sans-serif;
+      margin: 2rem auto;
+      max-width: 48rem;
+      padding: 0 1rem;
+    }
+
+    .cards {
+      display: flex;
+      gap: 0.75rem;
+      margin: 1rem 0 2rem;
+    }
+
+    .card {
+      align-items: center;
+      background: black;
+      border: 1px solid #777;
+      border-radius: 0.4rem;
+      display: inline-flex;
+      font-size: 1.4rem;
+      height: 4rem;
+      justify-content: center;
+      min-width: 3rem;
+      padding: 0 0.5rem;
+    }
+
+    .card.suit-spade {
+      color: blue;
+    }
+
+    .card.suit-club {
+      color: green;
+    }
+
+    .card.suit-heart {
+      color: red;
+    }
+
+    .card.suit-diamond {
+      color: yellow;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rust + WASM ポーカー</h1>
+  <h2>場札</h2>
+  <div id="community-cards" class="cards"></div>
+  <h2>手札</h2>
+  <div id="hand-cards" class="cards"></div>
+
+  <script type="module">
+    import init from "./pkg/poker_web.js";
+    await init();
+  </script>
+</body>
+</html>
