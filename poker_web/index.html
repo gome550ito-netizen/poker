@@ -43,6 +43,10 @@
       transform: translateY(-0.5rem);
     }
 
+    .card.discarded {
+      opacity: 0.35;
+    }
+
     .card.suit-spade {
       color: blue;
     }
@@ -76,15 +80,30 @@
 </head>
 <body>
   <h1>Rust + WASM ポーカー</h1>
-  <h2>場札</h2>
-  <div id="community-cards" class="cards"></div>
-  <h2>手札</h2>
-  <div id="hand-cards" class="cards"></div>
+  <main id="game-board">
+    <h2>場札</h2>
+    <div id="community-cards" class="cards"></div>
+    <h2>手札</h2>
+    <div id="hand-cards" class="cards"></div>
+  </main>
   <p id="game-status"></p>
-  <div>
+  <div id="exchange-controls">
     <button id="exchange-button" class="action-button" type="button" disabled>選択した手札を交換</button>
     <button id="skip-exchange-button" class="action-button" type="button">交換せず進む</button>
   </div>
+  <div id="selection-controls" hidden>
+    <button id="evaluate-button" class="action-button" type="button" disabled>
+      役判定
+    </button>
+  </div>
+  <section id="result-area" hidden>
+    <h2>結果</h2>
+    <div id="result-cards" class="cards"></div>
+    <p>成立した役: <span id="result-role"></span></p>
+    <button id="next-game-button" class="action-button" type="button">
+      次のゲーム
+    </button>
+  </section>
 
   <script type="module">
     import init from "./pkg/poker_web.js";
